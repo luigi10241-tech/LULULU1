@@ -1,0 +1,403 @@
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+ 
+abstract class ConversorGenerico {
+ 
+    private double valorEntrada;
+    private double valorSaida;
+    private String unidadeOrigem;
+    private String unidadeDestino;
+    private String dataHora;
+    private String usuario;
+    private int id;
+ 
+    private static int contadorId = 1;
+ 
+    public ConversorGenerico() {
+        this.id = contadorId++;
+        this.dataHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
+        this.usuario = "Usuário";
+    }
+ 
+    public ConversorGenerico(double valorEntrada, String unidadeOrigem, String unidadeDestino, String usuario) {
+        this();
+        this.valorEntrada = valorEntrada;
+        this.unidadeOrigem = unidadeOrigem;
+        this.unidadeDestino = unidadeDestino;
+        this.usuario = usuario;
+    }
+ 
+    public abstract void calcularConversao();
+ 
+    public String exibirResumo() {
+        return String.format("[ID: %d] %s -> %s | Entrada: %.4f | Saida: %.4f | %s | Usuario: %s",
+                id, unidadeOrigem, unidadeDestino, valorEntrada, valorSaida, dataHora, usuario);
+    }
+ 
+    public double getValorEntrada() { return valorEntrada; }
+    public double getValorSaida() { return valorSaida; }
+    public String getUnidadeOrigem() { return unidadeOrigem; }
+    public String getUnidadeDestino() { return unidadeDestino; }
+    public String getDataHora() { return dataHora; }
+    public String getUsuario() { return usuario; }
+    public int getId() { return id; }
+ 
+    public void setValorEntrada(double valorEntrada) { this.valorEntrada = valorEntrada; }
+    public void setValorSaida(double valorSaida) { this.valorSaida = valorSaida; }
+    public void setUnidadeOrigem(String unidadeOrigem) { this.unidadeOrigem = unidadeOrigem; }
+    public void setUnidadeDestino(String unidadeDestino) { this.unidadeDestino = unidadeDestino; }
+    public void setDataHora(String dataHora) { this.dataHora = dataHora; }
+    public void setUsuario(String usuario) { this.usuario = usuario; }
+    public void setId(int id) { this.id = id; }
+}
+ 
+class ConversorTermico extends ConversorGenerico {
+ 
+    private String tipoConversao;
+    private double temperaturaEmKelvin;
+    private boolean origemCelsius;
+    private String nomeConversao;
+ 
+    public static final String[] OPCOES = {
+        "Celsius -> Fahrenheit",
+        "Celsius -> Kelvin",
+        "Fahrenheit -> Celsius",
+        "Kelvin -> Fahrenheit"
+    };
+ 
+    public ConversorTermico() {
+        super();
+    }
+ 
+    public ConversorTermico(double valorEntrada, String unidadeOrigem, String unidadeDestino, String usuario, String tipoConversao) {
+        super(valorEntrada, unidadeOrigem, unidadeDestino, usuario);
+        this.tipoConversao = tipoConversao;
+        this.origemCelsius = unidadeOrigem.equalsIgnoreCase("Celsius");
+        this.nomeConversao = unidadeOrigem + " -> " + unidadeDestino;
+    }
+ 
+    @Override
+    public void calcularConversao() {
+        double entrada = getValorEntrada();
+        double resultado = 0;
+ 
+        if (tipoConversao.equals("1")) {
+            resultado = (entrada * 9.0 / 5.0) + 32;
+            temperaturaEmKelvin = entrada + 273.15;
+        } else if (tipoConversao.equals("2")) {
+            resultado = entrada + 273.15;
+            temperaturaEmKelvin = resultado;
+        } else if (tipoConversao.equals("3")) {
+            resultado = (entrada - 32) * 5.0 / 9.0;
+            temperaturaEmKelvin = resultado + 273.15;
+        } else if (tipoConversao.equals("4")) {
+            double kelvin = entrada < 0 ? 0 : entrada;
+            resultado = (kelvin - 273.15) * 9.0 / 5.0 + 32;
+            temperaturaEmKelvin = kelvin;
+        }
+ 
+        setValorSaida(resultado);
+    }
+ 
+    @Override
+    public String exibirResumo() {
+        return String.format("[ID: %d] Termico | %s | %.2f -> %.2f | Kelvin: %.2f | %s | %s",
+                getId(), nomeConversao, getValorEntrada(), getValorSaida(),
+                temperaturaEmKelvin, getDataHora(), getUsuario());
+    }
+ 
+    public String getTipoConversao() { return tipoConversao; }
+    public double getTemperaturaEmKelvin() { return temperaturaEmKelvin; }
+    public boolean isOrigemCelsius() { return origemCelsius; }
+    public String getNomeConversao() { return nomeConversao; }
+ 
+    public void setTipoConversao(String tipoConversao) { this.tipoConversao = tipoConversao; }
+    public void setTemperaturaEmKelvin(double temperaturaEmKelvin) { this.temperaturaEmKelvin = temperaturaEmKelvin; }
+    public void setOrigemCelsius(boolean origemCelsius) { this.origemCelsius = origemCelsius; }
+    public void setNomeConversao(String nomeConversao) { this.nomeConversao = nomeConversao; }
+}
+ 
+class ConversorEnergetico extends ConversorGenerico {
+ 
+    private String tipoConversao;
+    private double cargaCoulombs;
+    private double valorEmJoules;
+    private String nomeConversao;
+ 
+    public static final String[] OPCOES = {
+        "Joules -> Calorias",
+        "Calorias -> Joules",
+        "Joules -> Volts",
+        "Volts -> Calorias"
+    };
+ 
+    public ConversorEnergetico() {
+        super();
+        this.cargaCoulombs = 1.0;
+    }
+ 
+    public ConversorEnergetico(double valorEntrada, String unidadeOrigem, String unidadeDestino, String usuario, String tipoConversao, double cargaCoulombs) {
+        super(valorEntrada, unidadeOrigem, unidadeDestino, usuario);
+        this.tipoConversao = tipoConversao;
+        this.cargaCoulombs = cargaCoulombs;
+        this.nomeConversao = unidadeOrigem + " -> " + unidadeDestino;
+    }
+ 
+    public ConversorEnergetico(double valorEntrada, String unidadeOrigem, String unidadeDestino, String usuario, String tipoConversao) {
+        this(valorEntrada, unidadeOrigem, unidadeDestino, usuario, tipoConversao, 1.0);
+    }
+ 
+    @Override
+    public void calcularConversao() {
+        double entrada = getValorEntrada() < 0 ? 0 : getValorEntrada();
+        double resultado = 0;
+ 
+        if (tipoConversao.equals("1")) {
+            resultado = entrada / 4.184;
+            valorEmJoules = entrada;
+        } else if (tipoConversao.equals("2")) {
+            resultado = entrada * 4.184;
+            valorEmJoules = resultado;
+        } else if (tipoConversao.equals("3")) {
+            resultado = entrada / cargaCoulombs;
+            valorEmJoules = entrada;
+        } else if (tipoConversao.equals("4")) {
+            double joules = entrada * cargaCoulombs;
+            resultado = joules / 4.184;
+            valorEmJoules = joules;
+        }
+ 
+        setValorSaida(resultado);
+    }
+ 
+    @Override
+    public String exibirResumo() {
+        return String.format("[ID: %d] Energetico | %s | %.4f -> %.4f | Joules: %.4f | Carga: %.2fC | %s | %s",
+                getId(), nomeConversao, getValorEntrada(), getValorSaida(),
+                valorEmJoules, cargaCoulombs, getDataHora(), getUsuario());
+    }
+ 
+    public String getTipoConversao() { return tipoConversao; }
+    public double getCargaCoulombs() { return cargaCoulombs; }
+    public double getValorEmJoules() { return valorEmJoules; }
+    public String getNomeConversao() { return nomeConversao; }
+ 
+    public void setTipoConversao(String tipoConversao) { this.tipoConversao = tipoConversao; }
+    public void setCargaCoulombs(double cargaCoulombs) { this.cargaCoulombs = cargaCoulombs; }
+    public void setValorEmJoules(double valorEmJoules) { this.valorEmJoules = valorEmJoules; }
+    public void setNomeConversao(String nomeConversao) { this.nomeConversao = nomeConversao; }
+}
+ 
+public class Main {
+ 
+    static List<ConversorGenerico> historico = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+ 
+    static String[] menuPrincipal = {
+        "1 - Nova conversao",
+        "2 - Ver historico",
+        "3 - Editar conversao",
+        "4 - Remover conversao",
+        "0 - Sair"
+    };
+ 
+    public static void main(String[] args) {
+        System.out.print("Digite seu nome: ");
+        String usuario = sc.nextLine();
+ 
+        int opcao;
+        do {
+            System.out.println("\n===== CONVERSOR UNIVERSAL =====");
+            for (String item : menuPrincipal) {
+                System.out.println(item);
+            }
+            System.out.print("Escolha: ");
+            opcao = sc.nextInt();
+            sc.nextLine();
+ 
+            if (opcao == 1) {
+                cadastrar(usuario);
+            } else if (opcao == 2) {
+                consultar();
+            } else if (opcao == 3) {
+                alterar();
+            } else if (opcao == 4) {
+                deletar();
+            } else if (opcao == 0) {
+                System.out.println("Saindo... ate mais, " + usuario + "!");
+                System.out.println("Aura+ego");
+            } else {
+                System.out.println("Opcao invalida.");
+            }
+ 
+        } while (opcao != 0);
+ 
+        sc.close();
+    }
+ 
+    static void cadastrar(String usuario) {
+        System.out.println("\n--- NOVA CONVERSAO ---");
+        System.out.println("1 - Termico");
+        System.out.println("2 - Energetico");
+        System.out.print("Escolha o tipo: ");
+        int tipo = sc.nextInt();
+        sc.nextLine();
+ 
+        String tipoNome = tipo == 1 ? "Termico" : tipo == 2 ? "Energetico" : "Invalido";
+ 
+        if (tipo == 1) {
+            cadastrarTermico(usuario);
+        } else if (tipo == 2) {
+            cadastrarEnergetico(usuario);
+        } else {
+            System.out.println("Tipo invalido: " + tipoNome);
+        }
+    }
+ 
+    static void cadastrarTermico(String usuario) {
+        System.out.println("\nEscolha a conversao:");
+        for (int i = 0; i < ConversorTermico.OPCOES.length; i++) {
+            System.out.println((i + 1) + " - " + ConversorTermico.OPCOES[i]);
+        }
+        System.out.print("Opcao: ");
+        int escolha = sc.nextInt();
+        sc.nextLine();
+ 
+        if (escolha < 1 || escolha > ConversorTermico.OPCOES.length) {
+            System.out.println("Opcao invalida.");
+            return;
+        }
+ 
+        String[] partes = ConversorTermico.OPCOES[escolha - 1].split(" -> ");
+        String origem = partes[0].trim();
+        String destino = partes[1].trim();
+ 
+        System.out.print("Valor em " + origem + ": ");
+        double valor = sc.nextDouble();
+        sc.nextLine();
+ 
+        ConversorTermico conv = new ConversorTermico(valor, origem, destino, usuario, String.valueOf(escolha));
+        conv.calcularConversao();
+        historico.add(conv);
+ 
+        System.out.println("Conversao salva com sucesso!");
+        System.out.println(conv.exibirResumo());
+    }
+ 
+    static void cadastrarEnergetico(String usuario) {
+        System.out.println("\nEscolha a conversao:");
+        for (int i = 0; i < ConversorEnergetico.OPCOES.length; i++) {
+            System.out.println((i + 1) + " - " + ConversorEnergetico.OPCOES[i]);
+        }
+        System.out.print("Opcao: ");
+        int escolha = sc.nextInt();
+        sc.nextLine();
+ 
+        if (escolha < 1 || escolha > ConversorEnergetico.OPCOES.length) {
+            System.out.println("Opcao invalida.");
+            return;
+        }
+ 
+        String[] partes = ConversorEnergetico.OPCOES[escolha - 1].split(" -> ");
+        String origem = partes[0].trim();
+        String destino = partes[1].trim();
+ 
+        System.out.print("Valor em " + origem + ": ");
+        double valor = sc.nextDouble();
+        sc.nextLine();
+ 
+        double carga = 1.0;
+        if (escolha == 3 || escolha == 4) {
+            System.out.print("Carga em Coulombs (pressione enter para usar 1.0): ");
+            String entrada = sc.nextLine().trim();
+            carga = entrada.isEmpty() ? 1.0 : Double.parseDouble(entrada);
+        }
+ 
+        ConversorEnergetico conv = new ConversorEnergetico(valor, origem, destino, usuario, String.valueOf(escolha), carga);
+        conv.calcularConversao();
+        historico.add(conv);
+ 
+        System.out.println("Conversao salva com sucesso!");
+        System.out.println(conv.exibirResumo());
+    }
+ 
+    static void consultar() {
+        System.out.println("\n--- HISTORICO ---");
+        if (historico.isEmpty()) {
+            System.out.println("Nenhuma conversao registrada.");
+            return;
+        }
+        for (ConversorGenerico c : historico) {
+            System.out.println(c.exibirResumo());
+        }
+        System.out.println("Total: " + historico.size() + " conversao(oes)");
+    }
+ 
+    static void alterar() {
+        System.out.println("\n--- EDITAR CONVERSAO ---");
+        if (historico.isEmpty()) {
+            System.out.println("Historico vazio.");
+            return;
+        }
+ 
+        consultar();
+        System.out.print("ID da conversao para editar: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+ 
+        ConversorGenerico alvo = null;
+        for (int i = 0; i < historico.size(); i++) {
+            if (historico.get(i).getId() == id) {
+                alvo = historico.get(i);
+                break;
+            }
+        }
+ 
+        if (alvo == null) {
+            System.out.println("ID nao encontrado.");
+            return;
+        }
+ 
+        System.out.print("Novo valor em " + alvo.getUnidadeOrigem() + ": ");
+        double novoValor = sc.nextDouble();
+        sc.nextLine();
+ 
+        alvo.setValorEntrada(novoValor);
+        alvo.calcularConversao();
+ 
+        System.out.println("Conversao atualizada!");
+        System.out.println(alvo.exibirResumo());
+    }
+ 
+    static void deletar() {
+        System.out.println("\n--- REMOVER CONVERSAO ---");
+        if (historico.isEmpty()) {
+            System.out.println("Historico vazio.");
+            return;
+        }
+ 
+        consultar();
+        System.out.print("ID da conversao para remover: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+ 
+        ConversorGenerico alvo = null;
+        for (ConversorGenerico c : historico) {
+            if (c.getId() == id) {
+                alvo = c;
+                break;
+            }
+        }
+ 
+        if (alvo == null) {
+            System.out.println("ID nao encontrado.");
+            return;
+        }
+ 
+        historico.remove(alvo);
+        System.out.println("Conversao removida com sucesso!");
+    }
+}
